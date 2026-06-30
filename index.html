@@ -1,0 +1,355 @@
+<!doctype html><html lang="he" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>קוד קל · עוזרת התכנון האסטרטגי — הוד השרון</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+:root{--header:#075e54;--bar:#f0f2f5;--wall:#efe7de;--in:#fff;--out:#d9fdd3;--text:#111b21;--meta:#667781;--link:#027eb5;--send:#00a884;--inbg:#fff;--chipbd:#c5e8d0;--syspill:#cfe9ba;--systext:#54656f;--enc:#fdf3c9;--tail:#fff;--otail:#d9fdd3;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23d8cdbd' stroke-width='1.4' stroke-linecap='round' opacity='.6'%3E%3Ccircle cx='20' cy='25' r='4'/%3E%3Cpath d='M68 18 q7 -9 14 0'/%3E%3Cpath d='M96 58 l0 11 M90.5 63.5 l11 0'/%3E%3Ccircle cx='42' cy='86' r='5'/%3E%3Cpath d='M14 104 q8 6 16 0'/%3E%3Cpath d='M78 96 q5 -7 10 0 q5 7 10 0'/%3E%3C/g%3E%3C/svg%3E")}
+body.dark{--header:#202c33;--bar:#202c33;--wall:#0b141a;--in:#202c33;--out:#005c4b;--text:#e9edef;--meta:#8696a0;--link:#53bdeb;--send:#00a884;--inbg:#2a3942;--chipbd:#2a4a44;--syspill:#182229;--systext:#8696a0;--enc:#182229;--tail:#202c33;--otail:#005c4b;--doodle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%231b2730' stroke-width='1.4' stroke-linecap='round' opacity='.8'%3E%3Ccircle cx='20' cy='25' r='4'/%3E%3Cpath d='M68 18 q7 -9 14 0'/%3E%3Cpath d='M96 58 l0 11 M90.5 63.5 l11 0'/%3E%3Ccircle cx='42' cy='86' r='5'/%3E%3Cpath d='M14 104 q8 6 16 0'/%3E%3Cpath d='M78 96 q5 -7 10 0 q5 7 10 0'/%3E%3C/g%3E%3C/svg%3E")}
+body{background:#d1d7db;display:flex;justify-content:center}
+.wa-app{width:100%;max-width:480px;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--wall);box-shadow:0 0 24px rgba(0,0,0,.18)}
+.wa-header{background:var(--header);color:#fff;display:flex;align-items:center;gap:9px;padding:9px 10px;z-index:10;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.wa-header .ico{background:none;border:none;color:#fff;cursor:pointer;font-size:1.2rem;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative}
+.wa-header .ico:hover{background:rgba(255,255,255,.12)}
+.tasks-badge{position:absolute;top:4px;right:4px;background:#ff6b35;color:#fff;border-radius:50%;width:16px;height:16px;font-size:.6rem;font-weight:700;display:none;align-items:center;justify-content:center}
+.tasks-badge.show{display:flex}
+.ava{position:relative;width:40px;height:40px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#25d366,#0a7d5a);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.72rem}
+.ava .dot{position:absolute;bottom:1px;left:1px;width:11px;height:11px;border-radius:50%;background:#25d366;border:2px solid var(--header)}
+.wa-header .meta{flex:1;min-width:0;line-height:1.15;cursor:pointer}
+.wa-header .meta .nm{font-weight:600;font-size:1rem}
+.wa-header .meta .st{font-size:.74rem;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-chat{flex:1;overflow-y:auto;padding:12px 7% 10px;background-color:var(--wall);background-image:var(--doodle);display:flex;flex-direction:column;gap:2px;scroll-behavior:smooth}
+.wa-chat::-webkit-scrollbar{width:6px}.wa-chat::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:3px}
+.sys-pill{align-self:center;background:var(--syspill);color:var(--systext);font-size:.72rem;font-weight:500;padding:5px 12px;border-radius:7px;margin:8px 0;box-shadow:0 1px .5px rgba(0,0,0,.12)}
+.enc{align-self:center;background:var(--enc);color:var(--systext);font-size:.72rem;text-align:center;padding:6px 12px;border-radius:7px;margin:2px 0 10px;max-width:92%;box-shadow:0 1px .5px rgba(0,0,0,.12)}
+.msg{max-width:82%;padding:6px 9px 5px;border-radius:8px;position:relative;font-size:.94rem;line-height:1.5;white-space:pre-line;box-shadow:0 1px .5px rgba(11,20,26,.13);margin-top:2px;word-wrap:break-word;color:var(--text)}
+.msg.in{align-self:flex-start;background:var(--in);border-top-right-radius:0}
+.msg.out{align-self:flex-end;background:var(--out);border-top-left-radius:0}
+.msg.in::before{content:'';position:absolute;top:0;right:-8px;border:8px solid transparent;border-top-color:var(--tail);border-right:0}
+.msg.out::before{content:'';position:absolute;top:0;left:-8px;border:8px solid transparent;border-top-color:var(--otail);border-left:0}
+.msg .ml{display:block;direction:ltr;text-align:left;font-size:.66rem;color:var(--meta);margin-top:3px;height:.9em}
+.msg .ml .ck{color:#53bdeb;font-weight:700;letter-spacing:-2px;margin-left:3px}
+.msg .src{display:block;margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.07);font-size:.75rem;color:var(--meta)}
+.typing{display:inline-flex;gap:4px;padding:4px 2px}
+.typing span{width:8px;height:8px;border-radius:50%;background:var(--meta);opacity:.5;animation:bb 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bb{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:.9}}
+.chips{align-self:flex-start;display:flex;flex-wrap:wrap;gap:7px;margin:5px 0 9px;max-width:92%}
+.chip{background:var(--in);color:var(--link);border:1px solid var(--chipbd);border-radius:18px;padding:7px 13px;font-size:.83rem;cursor:pointer;transition:.15s;box-shadow:0 1px .5px rgba(0,0,0,.1)}
+.chip:hover{background:var(--out);color:var(--text)}.chip:active{transform:scale(.96)}
+.wa-input{display:flex;align-items:flex-end;gap:7px;padding:7px 9px;background:var(--bar);z-index:3}
+.wa-input form{flex:1;display:flex;align-items:center;gap:8px;background:var(--inbg);border-radius:22px;padding:9px 14px;box-shadow:0 1px .5px rgba(0,0,0,.08)}
+.wa-input .emo{background:none;border:none;font-size:1.25rem;cursor:pointer;color:var(--meta);line-height:1}
+.wa-input input{flex:1;border:none;background:none;outline:none;font-size:.96rem;color:var(--text)}
+.wa-input input::placeholder{color:var(--meta)}
+.wa-input .send{width:46px;height:46px;border-radius:50%;background:var(--send);color:#fff;border:none;cursor:pointer;flex-shrink:0;font-size:1.3rem;display:flex;align-items:center;justify-content:center;transition:.15s}
+.wa-input .send:hover{filter:brightness(1.07)}.wa-input .send:active{transform:scale(.93)}
+
+/* ===== פאנל משימות ===== */
+#tasks-overlay{display:none;position:absolute;inset:0;z-index:20;background:var(--bar);flex-direction:column}
+#tasks-overlay.open{display:flex}
+.tasks-hdr{background:var(--header);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px;flex-shrink:0}
+.tasks-hdr h2{flex:1;font-size:1rem;font-weight:600}
+.tasks-hdr .ico{background:none;border:none;color:#fff;cursor:pointer;font-size:1.2rem;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.tasks-hdr .ico:hover{background:rgba(255,255,255,.15)}
+.tasks-body{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.task-item{background:var(--in);border-radius:10px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.1);display:flex;align-items:flex-start;gap:10px;transition:.15s}
+.task-item.done-item{opacity:.55}
+.task-item input[type=checkbox]{width:18px;height:18px;accent-color:var(--send);margin-top:2px;flex-shrink:0;cursor:pointer}
+.task-item .task-body{flex:1;min-width:0}
+.task-item .task-text{font-size:.92rem;color:var(--text);line-height:1.4}
+.task-item.done-item .task-text{text-decoration:line-through;color:var(--meta)}
+.task-item .task-meta{font-size:.72rem;color:var(--meta);margin-top:3px;display:flex;gap:8px;align-items:center}
+.task-item .task-month{background:var(--chipbd);color:var(--systext);border-radius:10px;padding:2px 7px;font-size:.7rem}
+.task-item .del-btn{background:none;border:none;color:var(--meta);cursor:pointer;font-size:1rem;padding:2px;line-height:1;flex-shrink:0}
+.task-item .del-btn:hover{color:#e74c3c}
+.tasks-section-label{font-size:.75rem;font-weight:600;color:var(--meta);text-transform:uppercase;padding:4px 2px 2px;letter-spacing:.5px}
+.tasks-add{padding:12px 14px;background:var(--bar);border-top:1px solid rgba(0,0,0,.1);flex-shrink:0}
+.tasks-add textarea{width:100%;border:1px solid rgba(0,0,0,.15);border-radius:10px;padding:9px 12px;font-size:.9rem;font-family:inherit;resize:none;background:var(--inbg);color:var(--text);outline:none;direction:rtl}
+.tasks-add textarea:focus{border-color:var(--send)}
+.tasks-add .add-row{display:flex;gap:8px;margin-top:8px}
+.tasks-add select{flex:1;border:1px solid rgba(0,0,0,.15);border-radius:8px;padding:7px 10px;font-size:.85rem;background:var(--inbg);color:var(--text);outline:none}
+.tasks-add .add-btn{background:var(--send);color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:.9rem;font-weight:600;cursor:pointer}
+.tasks-add .add-btn:hover{filter:brightness(1.07)}
+.tasks-footer{display:flex;gap:8px;padding:10px 14px;background:var(--bar);border-top:1px solid rgba(0,0,0,.1);flex-shrink:0}
+.tasks-footer button{flex:1;padding:10px;border:none;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer}
+.btn-dl-tasks{background:var(--send);color:#fff}
+.btn-dl-chat{background:rgba(0,0,0,.08);color:var(--text)}
+.tasks-footer button:hover{filter:brightness(.95)}
+.empty-state{text-align:center;color:var(--meta);font-size:.88rem;padding:32px 16px}
+
+@media(max-width:500px){.wa-app{box-shadow:none}.wa-chat{padding-left:5%;padding-right:5%}}
+</style></head>
+<body>
+<div class="wa-app">
+
+  <header class="wa-header">
+    <button class="ico" onclick="clearChats()" title="התחל מחדש">‹</button>
+    <div class="ava">ק"ק<span class="dot"></span></div>
+    <div class="meta" onclick="who()">
+      <div class="nm">קוד קל</div>
+      <div class="st" id="status">מקוון · תכנון אסטרטגי</div>
+    </div>
+    <button class="ico" onclick="openTasks()" title="משימות">📋<span class="tasks-badge" id="tasks-badge"></span></button>
+    <button class="ico" onclick="downloadChat()" title="הורד שיחה">📄</button>
+    <button class="ico" onclick="toggleTheme()" title="מצב כהה/בהיר">◑</button>
+  </header>
+
+  <main class="wa-chat" id="chat"></main>
+
+  <footer class="wa-input">
+    <form onsubmit="return onSubmit(event)">
+      <button type="button" class="emo" onclick="who()" title="קוד קל">🙂</button>
+      <input id="inp" placeholder="שאלי על צפי, מתחם, פרוגרמה, או 'סכמי משימות'…" autocomplete="off" required>
+    </form>
+    <button class="send" onclick="onSubmit(event)" title="שלח">➤</button>
+  </footer>
+
+  <!-- ===== פאנל משימות ===== -->
+  <div id="tasks-overlay">
+    <div class="tasks-hdr">
+      <button class="ico" onclick="closeTasks()">‹</button>
+      <h2>📋 משימות לחודשים הקרובים</h2>
+      <button class="ico" onclick="downloadTasks()" title="הורד משימות">📄</button>
+    </div>
+    <div class="tasks-body" id="tasks-body"></div>
+    <div class="tasks-add">
+      <textarea id="task-input" rows="2" placeholder="תאר את המשימה…"></textarea>
+      <div class="add-row">
+        <select id="task-month"></select>
+        <button class="add-btn" onclick="addTaskFromInput()">+ הוסף</button>
+      </div>
+    </div>
+    <div class="tasks-footer">
+      <button class="btn-dl-tasks" onclick="downloadTasks()">💾 הורד משימות (.md)</button>
+      <button class="btn-dl-chat" onclick="downloadChat();closeTasks()">📄 הורד שיחה</button>
+    </div>
+  </div>
+
+</div>
+<script>
+/* ===== קוד קל — עוזרת התכנון האסטרטגי של מאיה בר לב · עיריית הוד השרון ===== */
+const BASE_POP=66644,HH_DEFAULT=3.2,COHORT=0.02;
+const S={cbs:'למ"ס · אומדן ארעי סוף-אפריל 2026',planer:'פרוגרמת Planer (תכנית שהורצה)',std:'תקני הקצאת שטחים — מינהל התכנון 2018'};
+
+const TASKS_KEY='kodkal_tasks';
+const MONTHS_HE=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+
+const BUILTIN_TASKS=[
+  {id:'t1',text:'T1 · בניית מאגר-אב של כל מתחמי הגידול (חדש + פ"ב + תמ"א 38)',month:'2026-07',priority:'גבוה',done:false},
+  {id:'t2',text:'T2 · הרצת צפי-אוכלוסיה פר-מתחם — אחרי שמאגר T1 מוכן',month:'2026-07',priority:'גבוה',done:false},
+  {id:'t3',text:'T3 ⭐ · איסוף מצאי מוסדות קיים (כיתות, מרפאות, שצ"פ) — עדיפות עליונה',month:'2026-07',priority:'קריטי',done:false},
+  {id:'t4',text:'T4 · ניתוח פערי היצע-ביקוש פר-מתחם + עירוני — אחרי T2+T3',month:'2026-08',priority:'גבוה',done:false},
+  {id:'t5',text:'T5 · איתור קרקעות-מענה ותעדוף שטחים לציבור',month:'2026-08',priority:'בינוני',done:false},
+  {id:'t6',text:'T6 · דוח עבודה אסטרטגי מסכם לראש העיר/ועדה',month:'2026-09',priority:'בינוני',done:false},
+];
+
+/* ===== מאגר ידע ===== */
+const KB=[
+{id:'pop',kw:['אוכלוסיה','אוכלוסייה','תושבים','תושב','כמה אנשים','גודל העיר','כמה תושבים'],
+ title:'בסיס אוכלוסיה',
+ body:`נכון לסוף אפריל 2026, בהוד השרון כ-**66,644 תושבים** (אומדן ארעי; ישראלים 65,415). 🙂\n⏳ זה אומדן 2026 — כדאי לאמת מול מרשם העירייה כ-ground truth.`,src:S.cbs},
+{id:'forecast',kw:['צפי','אופק','גידול','נגדל','תחזית','עתיד','כמה נהיה','עתידי','יגדל','תרחיש'],
+ title:'צפי וגידול',
+ body:`תרחיש-הבסיס: **66,644 → ~90,000 תושבים** באופק מלא (תוספת ~23,375). 📈\nמתחמי פ"ב ותמ"א 38 נוספים יוסיפו — צריך לכמת (משימה T1).\n\n💡 לחצי על 📋 **משימות** כדי לראות את תוכנית העבודה המלאה ולסמן התקדמות.`,src:S.planer,
+ options:['מתחם נוף ירקון','תוכנית העבודה','סכמי משימות']},
+{id:'nofyarkon',kw:['נוף ירקון','ירקון','נוף','מתחם הדגל','השכונה החדשה','מזרח העיר'],
+ title:'מתחם נוף ירקון',
+ body:`נוף ירקון = מנוע-הגידול מספר 1 🏙️\n• ~8,271 יח"ד → **~23,159 תושבים** (כ-**+35%** לעיר כולה!)\n• 463 ילדים בשנתון\n• דורש ~333.5 ד' קרקע ציבורית (מתוכם 185 ד' שצ"פ)\nרוצה את מטריצת המוסדות המלאה?`,src:S.planer,
+ options:['פרוגרמת מוסדות נוף ירקון','חישוב מתחם אחר']},
+{id:'henrietta',kw:['הנריאטה','סאלד','גיורא','פינוי בינוי','177','מתחם קטן'],
+ title:'הנריאטה סאלד-גיורא',
+ body:`מתחם הנריאטה סאלד-גיורא (פינוי-בינוי, הר/מק/10/177):\n• +48 יח"ד → **+216 תושבים**\n• סה"כ קרקע ציבורית 14.4 ד' · שצ"פ 1.73 ד'\nמתחם קטן (<300 יח"ד) → מענה אזורי במרקם הסמוך, לא מוסדות עצמאיים.`,src:S.planer},
+{id:'facilities',kw:['פרוגרמה','מוסדות','מטריצה','מטריצת','שירותים','כיתות','גנים','בתי ספר','חינוך','מבני ציבור'],
+ title:'פרוגרמת מוסדות — נוף ירקון',
+ body:`פרוגרמת המוסדות לנוף ירקון (ביקוש, +23,159 נפש) 📊\n• מעון 0-3: 27.8 כיתות\n• גנים: 47 כיתות (~23.5 ד')\n• יסודי: 103 כיתות (~41 ד')\n• תיכון: 103 כיתות (~52 ד')\n• חינוך מיוחד: 12 כיתות\n• בתי כנסת: 22\n• שצ"פ: 185.3 ד'\n• קהילה ותרבות: 10,000 מ"ר\n• **סה"כ קרקע ציבורית: 333.5 ד'**\n⚠️ עמודות ההיצע/פער ריקות — T3 (מצאי קיים) חובה תחילה.`,src:S.planer+' · '+S.std},
+{id:'citywide',kw:['כלל עירוני','עירוני','בנצמרק','משטרה','מד"א','כיבוי','כדורגל','בריכה','ספורט','חירום'],
+ title:'מוסדות כלל-עירוניים',
+ body:`מוסדות כלל-עירוניים באופק ~90K:\n• מגרשי כדורגל: ~4-5 (1 ל-20K)\n• בריכות שחייה: ~3-4 (1 ל-25K)\n• משטרה: תחנה בינונית → גדולה לקראת 100K\n• מד"א: גדול (2.5 ד') · כיבוי: גדול (5 ד')\n• 🌳 שצ"פ נורמטיבי: ~900 ד' → גרעון מבני צפוי.`,src:S.std},
+{id:'workplan',kw:['תוכנית עבודה','תכנית עבודה','משימות','משימה','tasks','מה לעשות','איך מתחילים','צעדים'],
+ title:'תוכנית העבודה',
+ body:`תוכנית העבודה — 6 משימות:\nT1 · מאגר-אב מתחמי גידול\nT2 · צפי אוכלוסיה פר-מתחם\n⭐ T3 · מצאי מוסדות קיים (הפער הקריטי!)\nT4 · ניתוח פערי היצע-ביקוש\nT5 · איתור קרקעות-מענה\nT6 · דוח אסטרטגי מסכם\n\n📋 **לחצי על כפתור המשימות בכותרת** — שם תוכלי לנהל את הלוח"ז, לסמן מה הושלם ולהוסיף משימות חדשות.`,
+ options:['מה הפער הקריטי?','סכמי משימות','מאיפה מושכים נתונים?']},
+{id:'gap',kw:['פער','חסר','מצאי','היצע','קלט ידני','חוסר','מה חסר','נתונים חסרים'],
+ title:'הפער הקריטי',
+ body:`הפער הקריטי: אין **מצאי-מוסדות קיים** — כמה כיתות/מרפאות/שצ"פ כבר קיימים. 🧩\nבלעדיו אי-אפשר לחשב את הפער האמיתי.\n**T3** (איסוף מאגף החינוך + משרד החינוך + GIS) = עדיפות עליונה, כל החלטת-קרקע תלויה בזה.\n\n📋 **המשימה כבר מסומנת בלוח המשימות** — לחצי על כפתור המשימות לעדכון.`},
+{id:'sources',kw:['מקורות','מקור','מאיפה','data','למשוך','מאגר','נתונים'],
+ title:'מקורות המידע',
+ body:`מאיפה אני מושכת נתונים:\n• תב"עות iplan/plans (יח"ד·סטטוס) + הסכמי-גג\n• endpoint פרוגרמה פנימי (/planer/program)\n• למ"ס — אוכלוסיה 2026\n• GIS הוד השרון (Complot, slug hod_hasharon)\n• היסטוריית ועדה (protocol_chunks) · urban_renewal\n⚠️ מצאי-קיים = נדרש קלט מאגף החינוך (T3).`},
+{id:'method',kw:['נוסחה','מתודולוגיה','איך מחשבים','תקן','תקנים','שיטה','חישוב'],
+ title:'מתודולוגיית החישוב',
+ body:`אני מחשבת לפי תקני מינהל התכנון 2018:\n• אוכלוסיה = יח"ד × גודל-משק-בית (ברירת-מחדל 3.2)\n• שנתון = אוכלוסיה × 2%\n• כיתות = (אוכלוסיית-גיל × השתתפות) ÷ 27\n• קרקע: יסודי 0.4 ד'/כיתה · תיכון 0.5 · גן 0.5\n• שצ"פ: 10 מ"ר/נפש\n💡 תני לי מספר יח"ד ואחשב הכל על המקום!`,src:S.std},
+];
+
+/* ===== מנוע התאמה ===== */
+const PFX='בהוכלמש';
+function fin(w){return w.replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');}
+function norm(w){return fin(w.toLowerCase());}
+function toks(q){return[...new Set((q.match(/[a-zא-ת0-9"]{2,}/gi)||[]).map(norm))];}
+function inSet(t,set){if(set.has(t))return true;if(t.length>=4&&PFX.indexOf(t[0])>=0&&set.has(t.slice(1)))return true;return false;}
+function scoreCard(c,T){let s=0;c.kw.forEach(k=>{const parts=k.split(/\s+/).map(norm);if(parts.every(p=>T.some(t=>inSet(t,new Set([p])))))s+=parts.length;});return s;}
+
+function num(q){const m=q.match(/([\d,]{2,})\s*(יח"?ד|יחידות|דירות|מתחם)?/);if(!m)return null;const n=parseInt(m[1].replace(/,/g,''));return(n>=50&&n<=200000)?n:null;}
+function computeCompound(N,hh){hh=hh||HH_DEFAULT;
+ const pop=Math.round(N*hh),coh=pop*COHORT;
+ const gan=Math.round(coh*3/27),elem=Math.round(coh*6/27),sec=Math.round(coh*6/27),day=Math.round(coh*3*0.5/27);
+ const land=(gan*0.5+elem*0.4+sec*0.5).toFixed(1),os=Math.round(pop*10/1000);
+ return{label:'חישוב מתחם',conf:'high',src:S.std,
+  body:`מתחם של ${N.toLocaleString()} יח"ד (${hh} נפש/יח"ד) 📊\n👥 **~${pop.toLocaleString()} תושבים** (שנתון ~${Math.round(coh)})\n🏫 גנים ~${gan} כיתות · יסודי ~${elem} · תיכון ~${sec} · מעון ~${day}\n🏞️ קרקע חינוך ~${land} ד' · 🌳 שצ"פ ~${os} ד'\nהנחות: כללי-יהודי, שנתון 2%, תקני מינהל התכנון. רוצה לשנות גודל משק-בית?`};}
+
+function summaryResponse(){
+ const tasks=loadTasks();
+ const open=tasks.filter(t=>!t.done);
+ const done=tasks.filter(t=>t.done);
+ let body=`סיכום מצב משימות:\n✅ הושלמו: ${done.length}\n🔄 פתוחות: ${open.length}\n\n`;
+ if(open.length){body+='משימות פתוחות:\n';open.forEach(t=>{body+=`• ${t.text.replace(/^T\d+\s[·•]\s*/,'')}\n`;});}
+ body+='\n📋 **לחצי על כפתור המשימות** לניהול מלא, עריכה, והורדה.';
+ return{label:'סיכום משימות',body,conf:'high',options:['הורד שיחה','תוכנית העבודה']};}
+
+function smallTalk(q){
+ const lq=q.toLowerCase();
+ if(/^(היי|הי|שלום|אהלן|הלו|בוקר טוב|ערב טוב|מה שלומ|מה נשמע|מה קורה)/.test(q))
+  return{body:`היי 🙂 אני קוד קל, עוזרת התכנון האסטרטגי של הוד השרון. אני כאן כדי לקדם את העבודה של מאיה. במה נתחיל?`,options:['צפי אוכלוסיה','מתחם נוף ירקון','פרוגרמת מוסדות','תוכנית העבודה']};
+ if(/מי את|מה שמך|איך קוראים לך|על עצמך|מה את עושה|תפקיד/.test(q))
+  return{body:`אני קוד קל, עוזרת התכנון האסטרטגי של מאיה בר לב — עיריית הוד השרון 🙂\nאני בונה תוכניות-עבודה, מריצה צפי אוכלוסיה וגוזרת פרוגרמות לצרכי ציבור.\n\n📋 בכל עת אפשר ללחוץ על **כפתור המשימות** למעלה — שם המשימות לחודשים הקרובים, אפשר לסמן, להוסיף ולהוריד.`,options:['צפי אוכלוסיה','מתחם נוף ירקון','תוכנית העבודה']};
+ if(/תודה|מעולה|יופי|אלוף|סבבה|אחלה|מושלם|עזרת|כל הכבוד/.test(q))
+  return{body:`בכיף, שמחה לעזור 🙂 אפשר גם ללחוץ 📋 לראות את משימות התקופה הקרובה.`};
+ if(/נמאס|מעצבן|לחוץ|לחץ|עומס|קשה|מתוסכל/.test(q))
+  return{body:`אני מבינה, הרבה תנועה כאן 🙂 בואי ניקח משימה-משימה — 📋 כפתור המשימות יעזור לסדר את הסדרי-עדיפויות.`,options:['תוכנית העבודה','מה הפער הקריטי?']};
+ if(/סכמ|סיכום|סכם|משימות לחודש|action|פעולות|מה הלאה|השלב הבא/.test(lq))
+  return summaryResponse();
+ return null;}
+
+function resolve(qraw){const q=qraw.trim();
+ const sm=smallTalk(q);if(sm)return{label:'',body:sm.body,options:sm.options||null,conf:'high'};
+ if(/תחשב|חשב לי|חשבי|כמה תושבים|כמה יוצא|מתחם של|יחידות דיור/.test(q)){const N=num(q);if(N)return computeCompound(N);}
+ const T=toks(q);
+ const scored=KB.map(c=>({c,s:scoreCard(c,T)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+ if(/^\s*\d/.test(q)){const N=num(q);if(N&&!scored.length)return computeCompound(N);}
+ if(scored.length){const top=scored[0].s,tie=scored.filter(x=>x.s===top);
+  if(tie.length===1)return{label:tie[0].c.title,body:tie[0].c.body,options:tie[0].c.options||null,src:tie[0].c.src,conf:'high'};
+  return{label:'בירור',conf:'med',body:'רגע, שאדייק 🙂 על מה נתמקד?',options:tie.slice(0,4).map(x=>x.c.title)};}
+ return{clarify:true,conf:'low',
+  body:'אני כאן לעזור 🙂 אפשר לשאול על צפי אוכלוסיה, מתחמי גידול, פרוגרמה, תוכנית עבודה — או לתת מספר יח"ד לחישוב מתחם. ולסיכום משימות: "סכמי משימות".',
+  options:['צפי אוכלוסיה','מתחם נוף ירקון','פרוגרמת מוסדות','סכמי משימות']};}
+
+/* ===== ניהול משימות ===== */
+function loadTasks(){
+ try{const d=JSON.parse(localStorage.getItem(TASKS_KEY));
+  if(d&&d.length)return d;}catch(e){}
+ const init=BUILTIN_TASKS.map(t=>({...t}));
+ saveTasks(init);return init;}
+function saveTasks(arr){localStorage.setItem(TASKS_KEY,JSON.stringify(arr));}
+function updateBadge(){
+ const open=loadTasks().filter(t=>!t.done).length;
+ const b=document.getElementById('tasks-badge');
+ b.textContent=open;b.className='tasks-badge'+(open?' show':'');}
+function monthLabel(m){const[y,mo]=m.split('-');return MONTHS_HE[parseInt(mo)-1]+' '+y;}
+function initMonthSelect(){
+ const sel=document.getElementById('task-month');
+ const now=new Date();
+ for(let i=0;i<8;i++){const d=new Date(now.getFullYear(),now.getMonth()+i,1);
+  const val=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  const opt=document.createElement('option');opt.value=val;opt.textContent=MONTHS_HE[d.getMonth()]+' '+d.getFullYear();
+  sel.appendChild(opt);}}
+function renderTasks(){
+ const tasks=loadTasks();
+ const body=document.getElementById('tasks-body');
+ body.innerHTML='';
+ if(!tasks.length){body.innerHTML='<div class="empty-state">אין משימות עדיין 🙂<br>הוסיפי משימה מהתיבה למטה.</div>';return;}
+ const open=tasks.filter(t=>!t.done);
+ const done=tasks.filter(t=>t.done);
+ const byMonth={};
+ open.forEach(t=>{(byMonth[t.month]=byMonth[t.month]||[]).push(t);});
+ const months=Object.keys(byMonth).sort();
+ months.forEach(m=>{
+  const lbl=document.createElement('div');lbl.className='tasks-section-label';lbl.textContent=monthLabel(m);body.appendChild(lbl);
+  byMonth[m].forEach(t=>body.appendChild(makeTaskEl(t)));});
+ if(done.length){
+  const lbl=document.createElement('div');lbl.className='tasks-section-label';lbl.textContent='הושלמו ✅';body.appendChild(lbl);
+  done.forEach(t=>body.appendChild(makeTaskEl(t)));}
+ updateBadge();}
+function makeTaskEl(t){
+ const PRIORITY={קריטי:'🔴',גבוה:'🟠',בינוני:'🟡',נמוך:'🟢'};
+ const div=document.createElement('div');div.className='task-item'+(t.done?' done-item':'');
+ div.innerHTML=`<input type="checkbox" ${t.done?'checked':''}><div class="task-body"><div class="task-text">${esc(t.text)}</div><div class="task-meta"><span class="task-month">${monthLabel(t.month)}</span>${t.priority?`<span>${PRIORITY[t.priority]||''} ${esc(t.priority)}</span>`:''}</div></div><button class="del-btn" title="מחק">✕</button>`;
+ div.querySelector('input').onchange=e=>{toggleTask(t.id,e.target.checked);};
+ div.querySelector('.del-btn').onclick=()=>{deleteTask(t.id);};
+ return div;}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toggleTask(id,done){const tasks=loadTasks();const t=tasks.find(x=>x.id===id);if(t)t.done=done;saveTasks(tasks);renderTasks();}
+function deleteTask(id){const tasks=loadTasks().filter(x=>x.id!==id);saveTasks(tasks);renderTasks();}
+function addTaskFromInput(){
+ const inp=document.getElementById('task-input');
+ const text=inp.value.trim();if(!text)return;
+ const month=document.getElementById('task-month').value;
+ const tasks=loadTasks();
+ tasks.push({id:'u'+Date.now(),text,month,priority:'בינוני',done:false});
+ saveTasks(tasks);inp.value='';renderTasks();}
+function openTasks(){renderTasks();document.getElementById('tasks-overlay').classList.add('open');}
+function closeTasks(){document.getElementById('tasks-overlay').classList.remove('open');}
+
+/* ===== הורדת קבצים ===== */
+function dl(content,filename){
+ const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=filename;a.click();
+ URL.revokeObjectURL(url);}
+function pad(n){return String(n).padStart(2,'0');}
+function datestamp(){const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
+function downloadChat(){
+ const lines=['# שיחה עם קוד קל','','תאריך: '+new Date().toLocaleString('he-IL'),'','---',''];
+ document.querySelectorAll('.msg').forEach(m=>{
+  const bd=m.querySelector('.bd');if(!bd)return;
+  const text=bd.textContent.trim();if(!text)return;
+  lines.push('**'+(m.classList.contains('out')?'מאיה':'קוד קל')+':**');
+  lines.push(text,'');});
+ dl(lines.join('\n'),`שיחה-קוד-קל-${datestamp()}.md`);}
+function downloadTasks(){
+ const tasks=loadTasks();
+ const open=tasks.filter(t=>!t.done);
+ const done=tasks.filter(t=>t.done);
+ const lines=['# משימות קוד קל — תוכנית עבודה','','עודכן: '+new Date().toLocaleString('he-IL'),'','---',''];
+ if(open.length){lines.push('## פתוחות','');open.forEach(t=>lines.push(`- [ ] **[${monthLabel(t.month)}]** ${t.text}`,''));}
+ if(done.length){lines.push('## הושלמו','');done.forEach(t=>lines.push(`- [x] ~~${t.text}~~`,''));}
+ dl(lines.join('\n'),`משימות-קוד-קל-${datestamp()}.md`);}
+
+/* ===== UI ===== */
+const chat=document.getElementById('chat'),input=document.getElementById('inp'),statusEl=document.getElementById('status');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const now=()=>new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+let busy=false,lastClarify=false;
+function el(h){const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild;}
+function scroll(){chat.scrollTop=chat.scrollHeight;}
+function mdf(t){return t.replace(/\*\*(.+?)\*\*/g,'$1');}
+function addUser(q){chat.appendChild(el(`<div class="msg out"><span class="bd"></span><span class="ml">${now()} <span class="ck">✓✓</span></span></div>`));chat.lastChild.querySelector('.bd').textContent=q;scroll();}
+function addBot(){const m=el('<div class="msg in"><span class="bd"></span></div>');chat.appendChild(m);return m;}
+function renderChips(options){if(!options||!options.length)return;const c=el('<div class="chips"></div>');
+ options.forEach(o=>{const b=el('<button class="chip"></button>');b.textContent=o;b.onclick=()=>suggest(o);c.appendChild(b);});chat.appendChild(c);scroll();}
+function suggest(q){if(busy)return;input.value=q;onSubmit(new Event('x'));}
+function who(){suggest('מי את');}
+function onSubmit(e){e&&e.preventDefault&&e.preventDefault();const q=input.value.trim();if(!q||busy)return false;
+ document.querySelectorAll('.chips').forEach(c=>c.remove());addUser(q);input.value='';bot(q);return false;}
+async function bot(q){busy=true;let r=resolve(q);
+ if(r.clarify&&lastClarify){r={body:'בואי נתחיל מאחד מאלה 🙂',options:['צפי אוכלוסיה','מתחם נוף ירקון','פרוגרמת מוסדות','סכמי משימות']};}
+ lastClarify=!!r.clarify;statusEl.textContent='מקלידה…';
+ const t=el('<div class="msg in"><div class="typing"><span></span><span></span><span></span></div></div>');chat.appendChild(t);scroll();
+ await sleep(650+Math.min(r.body.length*7,1500));t.remove();statusEl.textContent='מקוון · תכנון אסטרטגי';
+ const m=addBot(),bd=m.querySelector('.bd');await type(bd,mdf(r.body));
+ if(r.src){const s=el('<span class="src"></span>');s.textContent='📎 מקור: '+r.src;bd.appendChild(s);}
+ m.insertAdjacentHTML('beforeend',`<span class="ml">${now()}</span>`);scroll();renderChips(r.options);busy=false;}
+async function type(elm,t){elm.textContent='';for(let i=0;i<t.length;i++){elm.textContent=t.slice(0,i+1);if(i%2===0)scroll();await sleep(8);}elm.textContent=t;}
+function toggleTheme(){document.body.classList.toggle('dark');}
+function greet(){chat.innerHTML='';lastClarify=false;
+ chat.appendChild(el('<div class="sys-pill">היום</div>'));
+ chat.appendChild(el('<div class="enc">🔒 כלי-עבודה פנימי · קוד קל מסתמכת על נתוני למ"ס, פרוגרמות Planer ותקני מינהל התכנון. כל מספר עם מקור.</div>'));
+ (async()=>{busy=true;statusEl.textContent='מקלידה…';
+  const t=el('<div class="msg in"><div class="typing"><span></span><span></span><span></span></div></div>');chat.appendChild(t);scroll();await sleep(850);t.remove();statusEl.textContent='מקוון · תכנון אסטרטגי';
+  const m=addBot();await type(m.querySelector('.bd'),`היי מאיה 🙂 אני קוד קל.\nבזמן שאת לא כאן אני מקדמת את העבודה — צפי אוכלוסיה, מתחמי גידול ופרוגרמה לצרכי ציבור.\n\nטיפ: 📋 כפתור המשימות בכותרת כולל את תוכנית העבודה T1–T6 — שם אפשר לסמן התקדמות ולהוריד. במה נתחיל?`);
+  m.insertAdjacentHTML('beforeend',`<span class="ml">${now()}</span>`);
+  renderChips(['צפי אוכלוסיה','מתחם נוף ירקון','פרוגרמת מוסדות','תוכנית העבודה']);busy=false;})();}
+function clearChats(){busy=false;greet();}
+
+initMonthSelect();
+updateBadge();
+greet();
+</script></body></html>
