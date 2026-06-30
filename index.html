@@ -128,8 +128,10 @@ body{background:#d1d7db;display:flex;justify-content:center}
 </div>
 <script>
 /* ===== קוד קל — עוזרת התכנון האסטרטגי של מאיה בר לב · עיריית הוד השרון ===== */
-const BASE_POP=66644,HH_DEFAULT=3.2,COHORT=0.02;
-const S={cbs:'למ"ס · אומדן ארעי סוף-אפריל 2026',planer:'פרוגרמת Planer (תכנית שהורצה)',std:'תקני הקצאת שטחים — מינהל התכנון 2018'};
+const BASE_POP=66644;
+const S={cbs:'למ"ס · אומדן ארעי סוף-אפריל 2026',planer:'פרוגרמת Planer (תכנית שהורצה)',std:'תקני הקצאת שטחים — מינהל התכנון 2018',method:'planer_knowledge_base.md · כיול הוד השרון תשפ"ג–תשפ"ו'};
+/* פרמטרי מודל */
+const P={HH_LOW:2.8,HH_BASE:2.95,HH_HIGH:3.1,MIG_LOW:-0.003,MIG_HIGH:0,COHORT:0.02,GAN_CAL:26.7,ELEM_CAL:25.3,MID_CAL:28,HIGH_CAL:28,DAYCARE_CAL:27};
 
 const TASKS_KEY='kodkal_tasks';
 const MONTHS_HE=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
@@ -175,9 +177,27 @@ const KB=[
 {id:'sources',kw:['מקורות','מקור','מאיפה','data','למשוך','מאגר','נתונים'],
  title:'מקורות המידע',
  body:`מאיפה אני מושכת נתונים:\n• תב"עות iplan/plans (יח"ד·סטטוס) + הסכמי-גג\n• endpoint פרוגרמה פנימי (/planer/program)\n• למ"ס — אוכלוסיה 2026\n• GIS הוד השרון (Complot, slug hod_hasharon)\n• היסטוריית ועדה (protocol_chunks) · urban_renewal\n⚠️ מצאי-קיים = נדרש קלט מאגף החינוך (T3).`},
-{id:'method',kw:['נוסחה','מתודולוגיה','איך מחשבים','תקן','תקנים','שיטה','חישוב'],
+{id:'method',kw:['נוסחה','מתודולוגיה','איך מחשבים','תקן','תקנים','שיטה','חישוב','cohort','קוהורט'],
  title:'מתודולוגיית החישוב',
- body:`אני מחשבת לפי תקני מינהל התכנון 2018:\n• אוכלוסיה = יח"ד × גודל-משק-בית (ברירת-מחדל 3.2)\n• שנתון = אוכלוסיה × 2%\n• כיתות = (אוכלוסיית-גיל × השתתפות) ÷ 27\n• קרקע: יסודי 0.4 ד'/כיתה · תיכון 0.5 · גן 0.5\n• שצ"פ: 10 מ"ר/נפש\n💡 תני לי מספר יח"ד ואחשב הכל על המקום!`,src:S.std},
+ body:`**מודל cohort-based (עדכון 2026):**\n• אוכלוסיה = יח"ד × HH (טווח: 2.8–3.1, בסיס 2.95)\n• שנתון = אוכלוסיה × 2%\n• כיול הוד השרון: 26.7 ילדים/גן · 25.3 תלמידים/כיתה יסודי\n• מעון 0–2: 50% השתתפות\n• גן/יסודי/חטיבה/תיכון: 100%\n• שצ"פ: 10 מ"ר/נפש\n\n💡 תני לי מספר יח"ד (ו"התחדשות" אם רלוונטי) ואחשב 3 תרחישים!`,src:S.method},
+{id:'params',kw:['פרמטרים','פרמטר','ערכי פתיחה','HH','נפש לדירה','הגירה','פריון','תשואת ילדים','טווח','ברירת מחדל'],
+ title:'פרמטרי מודל — טבלת פתיחה',
+ body:`**פרמטרי בסיס — הוד השרון 2026:**\n\n📊 צמיחה אורגנית: -0.2% עד +0.4%/שנה\n🔄 הגירה נטו: **-0.3% עד 0.0%** (2023: שלילי)\n👨‍👩‍👧 HH נפש/דירה: **2.8–3.1** (בסיס 2.95)\n🌱 פריון (TFR): 1.95–2.15\n\n👶 תשואת ילדים (גילאי חינוך):\n• פרויקט משפחתי: **0.18–0.30** לדירה\n• התחדשות צפופה: **0.10–0.18** לדירה\n\n⚠️ לא "מודל אחיד" — דרוש forecast דיפרנציאלי לפי תא תכנון.`,src:S.method},
+{id:'migration',kw:['הגירה','מאזן הגירה','שלילי','נטו','יציאה','כניסה','2023'],
+ title:'מאזן הגירה — הוד השרון',
+ body:`**Baseline: הגירה נטו שלילית קלה.**\n• 2023: מאזן שלילי (יציאה > כניסה)\n• טווח: -0.3% עד 0.0%/שנה\n\n**Override אופטימי — רק לתאי תכנון עם:**\n✅ אכלוס בפועל\n✅ בנייה פעילה\n✅ pipeline מאושר\n\n💡 זו אחת הסיבות שלא לעבוד עם "מצע אחיד" — תא תכנון עם אכלוס חדש יתנהג שונה מלב העיר הוותיק.`,src:S.method},
+{id:'edu_method',kw:['תרגום חינוך','school age','sep1','ספטמבר','גיל כניסה','שיטת חינוך','ביקוש חינוך'],
+ title:'תרגום אוכלוסייה → ביקוש חינוך',
+ body:`**כלל: school_age_on_sep1** — לא גיל בסוף שנה!\nהמעבר 5→6 מושפע ממועד הרישום (1 בספטמבר), לא מהגיל הסטטיסטי.\n\n**נוסחאות תפעוליות:**\nגן 3–5: cohort × 1.00\nיסודי 6–11: cohort × 1.00\nחטיבה 12–14: cohort × 1.00\nתיכון 15–17: cohort × 1.00\nמעון 0–2: cohort × **0.50**\n\n**כיול הוד השרון:**\n• 26.7 ילדים/גן (103 גנים, 2,749 ילדים — תשפ"ו)\n• 25.3 תלמידים/כיתה יסודי (למ"ס תשפ"ג)\n\n💡 בחטיבה+תיכון: למדוד מושבים **ומסלולים/מגמות** — לא כל קיבולת תחליפית.`,src:S.method},
+{id:'decision',kw:['לוגיקת החלטה','scoring','ניקוד','הרחבה','מיזוג','הסבה','סגירה','utilization','תפוסה','expand','merge','repurpose','close'],
+ title:'לוגיקת החלטה — מוסדות חינוך',
+ body:`**הרחבה (Expand):** utilization ≥ 95% + seat_gap > 0 + under-served + expandability\n**מיזוג (Merge):** utilization < 70% + ירידה צפויה + חלופה קרובה + איכות דומה\n**הסבה (Repurpose):** תת-ניצול + ירידה בילדים + ביקוש לשימוש אחר + ייעוד תכנוני מאפשר\n**סגירה (Close):** utilization < 55% + ירידה ≥ 3 שנים + חלופה קיימת + אין pipeline 3–5 שנים\n\n**משקולות scoring (Expand):**\nתפוסה 30% · שינוי דמוגרפי 25% · pipeline 20% · נגישות 5% · קרקע 10% · ביצוע 5% · ייעוד 5%\n\n💡 אלה משקולות מומלצות — לא רגולטוריות. ניתן לכייל.`,src:S.method},
+{id:'gis',kw:['GIS','שאילתות','שכבות','isochrone','heatmap','seat gap','תא תכנון','נגישות הליכה','pipeline','שכבה'],
+ title:'שאילתות GIS מרכזיות',
+ body:`**שאלות שהמנוע עונה עליהן:**\n🗺️ פערים קומפילציה vs הר/2050\n🔥 תאי תכנון עם הכי הרבה ילדי יסודי עד 2031 (heatmap)\n📊 בתי ספר שייכנסו למחסור קיבולת (seat gap table)\n🏫 מוסדות בתת-ניצול + גידול שימוש ציבורי אחר\n🚶 תאים ללא כיסוי הליכה לגן/יסודי (isochrone gap)\n🚌 עומס תחבורתי סביב מוסדות\n📋 תוכניות מפורטות שסותרות הר/2050\n\n**10 שכבות MVP:**\ncity_boundary · stat_areas · planning_cells · parcels · statutory_compilation · masterplan_hr2050 · housing_pipeline · education_facilities · ped_network · pt_stops`,src:S.method},
+{id:'mvp',kw:['MVP','ארכיטקטורה','שכבות','טבלאות','fact','dim','schema','מסד נתונים','תוצרים','מיידיים'],
+ title:'ארכיטקטורת MVP — מנוע עירוני',
+ body:`**8 טבלאות:**\nfact_population_age_year · fact_housing_pipeline_year\nfact_school_capacity_year · fact_school_enrollment_year\nfact_service_area_coverage_year · fact_agent_scores_year\ndim_school · dim_plan\n\n**6 תוצרים מיידיים:**\n1. מפת פערים קיים ↔ הר/2050\n2. seat gap 2027–2031\n3. מוסדות + utilization + המלצה\n4. תאי תכנון גידול/קיטון גילאי 3–17\n5. מפות נגישות הליכה לגן/יסודי\n6. ranking הרחבה/הסבה/מיזוג\n\n**מסקנה:** לא "מודל חינוך" — **מנוע עירוני משולב**: חינוך = שכבת החלטה מעל דמוגרפיה + תכנון + קרקע + נגישות.`,src:S.method},
 ];
 
 /* ===== מנוע התאמה ===== */
@@ -189,12 +209,31 @@ function inSet(t,set){if(set.has(t))return true;if(t.length>=4&&PFX.indexOf(t[0]
 function scoreCard(c,T){let s=0;c.kw.forEach(k=>{const parts=k.split(/\s+/).map(norm);if(parts.every(p=>T.some(t=>inSet(t,new Set([p])))))s+=parts.length;});return s;}
 
 function num(q){const m=q.match(/([\d,]{2,})\s*(יח"?ד|יחידות|דירות|מתחם)?/);if(!m)return null;const n=parseInt(m[1].replace(/,/g,''));return(n>=50&&n<=200000)?n:null;}
-function computeCompound(N,hh){hh=hh||HH_DEFAULT;
- const pop=Math.round(N*hh),coh=pop*COHORT;
- const gan=Math.round(coh*3/27),elem=Math.round(coh*6/27),sec=Math.round(coh*6/27),day=Math.round(coh*3*0.5/27);
- const land=(gan*0.5+elem*0.4+sec*0.5).toFixed(1),os=Math.round(pop*10/1000);
- return{label:'חישוב מתחם',conf:'high',src:S.std,
-  body:`מתחם של ${N.toLocaleString()} יח"ד (${hh} נפש/יח"ד) 📊\n👥 **~${pop.toLocaleString()} תושבים** (שנתון ~${Math.round(coh)})\n🏫 גנים ~${gan} כיתות · יסודי ~${elem} · תיכון ~${sec} · מעון ~${day}\n🏞️ קרקע חינוך ~${land} ד' · 🌳 שצ"פ ~${os} ד'\nהנחות: כללי-יהודי, שנתון 2%, תקני מינהל התכנון. רוצה לשנות גודל משק-בית?`};}
+function detectMode(q){return/התחדשות|פינוי.?בינוי|צפוף|מגדל|מגדלים/.test(q)?'urban':'family';}
+function computeCompound(N,mode){
+ mode=mode||'family';
+ /* תרחישים לפי HH + הגירה */
+ const pop_low=Math.round(N*P.HH_LOW*(1+P.MIG_LOW));
+ const pop_base=Math.round(N*P.HH_BASE);
+ const pop_high=Math.round(N*P.HH_HIGH);
+ /* cohorts לפי שיטת 2%/שנה */
+ const coh=pop_base*P.COHORT;
+ const c02=coh*3,c35=coh*3,c611=coh*6,c1214=coh*3,c1517=coh*3;
+ /* כיתות — כיול הוד השרון */
+ const gan_k=Math.ceil(c35/P.GAN_CAL);
+ const elem_k=Math.ceil(c611/P.ELEM_CAL);
+ const mid_k=Math.ceil(c1214/P.MID_CAL);
+ const high_k=Math.ceil(c1517/P.HIGH_CAL);
+ const day_k=Math.ceil(c02*0.5/P.DAYCARE_CAL);
+ /* בדיקת תשואת ילדים (cross-check) */
+ const yl=mode==='family'?0.18:0.10,yh=mode==='family'?0.30:0.18;
+ const yrange=`${Math.round(N*yl).toLocaleString()}–${Math.round(N*yh).toLocaleString()}`;
+ /* קרקע */
+ const land=(gan_k*0.5+elem_k*0.4+mid_k*0.5+high_k*0.5).toFixed(1);
+ const os=Math.round(pop_base*10/1000);
+ const modeLabel=mode==='family'?'פרויקט משפחתי':'התחדשות צפופה';
+ return{label:'חישוב מתחם',conf:'high',src:S.method,
+  body:`מתחם ${N.toLocaleString()} יח"ד — ${modeLabel} 📊\n\n**אוכלוסייה (3 תרחישים):**\n• שמרני: ~${pop_low.toLocaleString()} נפש (HH 2.8, הגירה -0.3%)\n• בסיס: ~${pop_base.toLocaleString()} נפש (HH 2.95)\n• אופטימי: ~${pop_high.toLocaleString()} נפש (HH 3.1)\n\n**ביקוש חינוך (cohort-based, בסיס):**\n👶 מעון 0–2: ~${Math.round(c02*0.5)} ילדים → ${day_k} כיתות (50% השתתפות)\n🏫 גן 3–5: ~${Math.round(c35)} ילדים → ${gan_k} כיתות גן (כיול: 26.7/גן)\n📚 יסודי 6–11: ~${Math.round(c611)} ילדים → ${elem_k} כיתות (כיול: 25.3/כיתה)\n📖 חטיבה 12–14: ~${Math.round(c1214)} ילדים → ${mid_k} כיתות\n🎓 תיכון 15–17: ~${Math.round(c1517)} ילדים → ${high_k} כיתות\n\n✅ בדיקת תשואה (${modeLabel}): ${yrange} ילדים 3–17\n🏞️ קרקע חינוך: ~${land} ד' · 🌳 שצ"פ: ~${os} ד'`};}
 
 function summaryResponse(){
  const tasks=loadTasks();
@@ -221,10 +260,10 @@ function smallTalk(q){
 
 function resolve(qraw){const q=qraw.trim();
  const sm=smallTalk(q);if(sm)return{label:'',body:sm.body,options:sm.options||null,conf:'high'};
- if(/תחשב|חשב לי|חשבי|כמה תושבים|כמה יוצא|מתחם של|יחידות דיור/.test(q)){const N=num(q);if(N)return computeCompound(N);}
+ if(/תחשב|חשב לי|חשבי|כמה תושבים|כמה יוצא|מתחם של|יחידות דיור/.test(q)){const N=num(q);if(N)return computeCompound(N,detectMode(q));}
  const T=toks(q);
  const scored=KB.map(c=>({c,s:scoreCard(c,T)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
- if(/^\s*\d/.test(q)){const N=num(q);if(N&&!scored.length)return computeCompound(N);}
+ if(/^\s*\d/.test(q)){const N=num(q);if(N&&!scored.length)return computeCompound(N,detectMode(q));}
  if(scored.length){const top=scored[0].s,tie=scored.filter(x=>x.s===top);
   if(tie.length===1)return{label:tie[0].c.title,body:tie[0].c.body,options:tie[0].c.options||null,src:tie[0].c.src,conf:'high'};
   return{label:'בירור',conf:'med',body:'רגע, שאדייק 🙂 על מה נתמקד?',options:tie.slice(0,4).map(x=>x.c.title)};}
